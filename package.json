@@ -1,0 +1,26 @@
+{
+  "name": "revou-coding-camp",
+  "version": "1.0.0",
+  "description": "5 days training software engineering",
+  "main": "index.js",
+  "scripts": {
+    "test": "node_modules/.bin/vitest run"
+  },
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ladymecca/revou-coding-camp.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/ladymecca/revou-coding-camp/issues"
+  },
+  "homepage": "https://github.com/ladymecca/revou-coding-camp#readme",
+  "devDependencies": {
+    "fast-check": "^4.11.0",
+    "jsdom": "^31.0.1",
+    "vitest": "^5.1.2"
+  }
+}

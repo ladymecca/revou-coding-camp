@@ -1,0 +1,1659 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Llama Love Club</title>
+
+  <!-- Google Fonts: Nunito -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    /* ── Color palette custom properties ──────────────────────────── */
+    :root {
+      --color-soft-pink:   #FFDEE9;
+      --color-pastel-cyan: #B5FFFC;
+      --color-cream:       #FFF8E7;
+      --color-lavender:    #E6D5FF;
+      --color-soft-green:  #C8E6C9;
+      --color-warm-brown:  #A67C68;
+    }
+
+    /* ── Base typography ──────────────────────────────────────────── */
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    /* ── Background gradient animation ───────────────────────────── */
+    @keyframes gradient-cycle {
+      0%   { background: linear-gradient(135deg, #FFDEE9 0%, #B5FFFC 100%); }
+      25%  { background: linear-gradient(135deg, #FFF8E7 0%, #E6D5FF 100%); }
+      50%  { background: linear-gradient(135deg, #C8E6C9 0%, #FFDEE9 100%); }
+      75%  { background: linear-gradient(135deg, #E6D5FF 0%, #B5FFFC 100%); }
+      100% { background: linear-gradient(135deg, #FFDEE9 0%, #B5FFFC 100%); }
+    }
+
+    /* ── Global layout ────────────────────────────────────────────── */
+    html {
+      height: 100%;
+    }
+
+    body {
+      font-family: 'Nunito', system-ui, sans-serif;
+      height: 100%;
+      width: 100%;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      /* Animated gradient background — cycles all palette colors over 10 s (≥ 8 s per Req 10.4) */
+      background: linear-gradient(135deg, #FFDEE9 0%, #B5FFFC 100%);
+      animation: gradient-cycle 10s ease-in-out infinite;
+    }
+
+    #app {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 100vh;
+      width: 100%;
+      max-width: 100vw;
+      overflow-x: hidden;
+      padding: 1.5rem 1rem;
+      box-sizing: border-box;
+    }
+
+    #title-area {
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    #llama-container {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      max-width: 480px;
+    }
+
+    #stats-bar {
+      width: 100%;
+      max-width: 640px;
+      flex-shrink: 0;
+    }
+
+    /* ── Llama container interaction properties ───────────────────── */
+    #llama-container {
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* ── Llama SVG sizing and tap target ──────────────────────────── */
+    #llama-svg {
+      width: 260px;
+      height: 260px;
+      min-width: 200px;
+      min-height: 200px;
+      cursor: pointer;
+      outline: none;
+      border-radius: 50%;
+      /* Default idle breathing animation */
+      animation: llama-idle 3s ease-in-out infinite;
+      transform-origin: center bottom;
+      transition: filter 0.2s ease;
+    }
+
+    /* ── Idle breathing animation ─────────────────────────────────── */
+    @keyframes llama-idle {
+      0%   { transform: scaleY(1.00); }
+      40%  { transform: scaleY(0.97); }
+      70%  { transform: scaleY(1.00); }
+      85%  { transform: scaleY(0.98); }
+      100% { transform: scaleY(1.00); }
+    }
+
+    /* ── Hover: subtle scale-up and glow ──────────────────────────── */
+    #llama-svg:hover {
+      filter: drop-shadow(0 0 12px rgba(255, 180, 200, 0.75));
+      transform: scale(1.05);
+      /* Override idle animation on hover so scale isn't fighting itself */
+      animation: none;
+    }
+
+    /* ── Focus ring for keyboard navigation ───────────────────────── */
+    #llama-svg:focus-visible {
+      outline: 3px solid var(--color-warm-brown);
+      outline-offset: 6px;
+    }
+
+    /* ── Cheeks, tongue hidden by default ─────────────────────────── */
+    #llama-cheek-left,
+    #llama-cheek-right {
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    #llama-tongue {
+      display: none;
+    }
+
+    /* ── Reduced motion overrides ─────────────────────────────────── */
+    @media (prefers-reduced-motion: reduce) {
+      #llama-svg {
+        animation: none;
+      }
+      #llama-svg:hover {
+        transform: none;
+        filter: drop-shadow(0 0 10px rgba(255, 180, 200, 0.6));
+      }
+    }
+
+    /* ── Speech bubble ────────────────────────────────────────────── */
+    #speech-bubble {
+      position: relative;
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(8px);
+      border: 2px solid rgba(255, 255, 255, 0.6);
+      border-radius: 9999px;
+      padding: 0.6rem 1.4rem;
+      font-family: 'Nunito', system-ui, sans-serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--color-warm-brown);
+      text-align: center;
+      white-space: nowrap;
+      max-width: 280px;
+      margin-bottom: 1.1rem;
+      box-shadow: 0 4px 16px rgba(166, 124, 104, 0.12);
+      /* Hidden until the first pet event */
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    /* Downward-pointing arrow toward the llama */
+    #speech-bubble::after {
+      content: '';
+      position: absolute;
+      bottom: -14px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0;
+      height: 0;
+      border-left: 10px solid transparent;
+      border-right: 10px solid transparent;
+      border-top: 14px solid rgba(255, 255, 255, 0.85);
+    }
+
+    /* Visible state toggled by JS after first pet */
+    #speech-bubble.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* ═══════════════════════════════════════════════════════════════
+       Reaction @keyframes and .reaction-* classes
+       All durations fall within [600ms, 1200ms] (Requirement 3.10).
+    ══════════════════════════════════════════════════════════════════ */
+
+    /* ── Happy: bounce with squash-and-stretch ────────────────────── */
+    @keyframes react-happy {
+      0%   { transform: translateY(0)   scaleY(1);    }
+      20%  { transform: translateY(-38px) scaleY(1.08); }
+      40%  { transform: translateY(-48px) scaleY(0.95); }
+      60%  { transform: translateY(-18px) scaleY(1.05); }
+      75%  { transform: translateY(-4px)  scaleY(0.98); }
+      88%  { transform: translateY(-8px)  scaleY(1.02); }
+      100% { transform: translateY(0)   scaleY(1);    }
+    }
+
+    .reaction-happy {
+      animation: react-happy 900ms cubic-bezier(0.36, 0.07, 0.19, 0.97) both !important;
+    }
+
+    /* ── Blushing: show cheeks + gentle sway ──────────────────────── */
+    @keyframes react-blushing {
+      0%   { transform: rotate(0deg); }
+      20%  { transform: rotate(-4deg); }
+      50%  { transform: rotate(4deg); }
+      75%  { transform: rotate(-2deg); }
+      100% { transform: rotate(0deg); }
+    }
+
+    @keyframes react-blushing-cheeks {
+      0%   { opacity: 0; }
+      30%  { opacity: 1; }
+      85%  { opacity: 1; }
+      100% { opacity: 0; }
+    }
+
+    .reaction-blushing {
+      animation: react-blushing 1000ms ease-in-out both !important;
+    }
+
+    .reaction-blushing #llama-cheek-left,
+    .reaction-blushing #llama-cheek-right {
+      animation: react-blushing-cheeks 1000ms ease-in-out both !important;
+    }
+
+    /* ── Excited: larger jump translate ──────────────────────────────*/
+    @keyframes react-excited {
+      0%   { transform: translateY(0); }
+      25%  { transform: translateY(-60px) scaleY(1.06); }
+      50%  { transform: translateY(-70px) scaleY(0.94); }
+      70%  { transform: translateY(-20px) scaleY(1.04); }
+      85%  { transform: translateY(-5px)  scaleY(0.99); }
+      100% { transform: translateY(0)    scaleY(1); }
+    }
+
+    .reaction-excited {
+      animation: react-excited 800ms cubic-bezier(0.36, 0.07, 0.19, 0.97) both !important;
+    }
+
+    /* ── Sleepy: closed-eye expression + slow head-tilt ──────────────
+       The head-tilt targets #llama-head via a child-selector animation.
+       The eye close is handled by a separate keyframe on the eye groups.
+    ─────────────────────────────────────────────────────────────────── */
+    @keyframes react-sleepy-tilt {
+      0%   { transform: rotate(0deg); }
+      40%  { transform: rotate(8deg); }
+      70%  { transform: rotate(6deg); }
+      100% { transform: rotate(0deg); }
+    }
+
+    @keyframes react-sleepy-eyes {
+      0%   { transform: scaleY(1); }
+      30%  { transform: scaleY(0.15); }
+      75%  { transform: scaleY(0.15); }
+      100% { transform: scaleY(1); }
+    }
+
+    .reaction-sleepy {
+      animation: none !important; /* container stays still; children animate */
+    }
+
+    .reaction-sleepy #llama-head {
+      animation: react-sleepy-tilt 1200ms ease-in-out both;
+    }
+
+    .reaction-sleepy #llama-eye-left,
+    .reaction-sleepy #llama-eye-right {
+      animation: react-sleepy-eyes 1200ms ease-in-out both;
+      transform-origin: center;
+    }
+
+    /* ── Silly: show tongue + rapid head-shake ───────────────────────*/
+    @keyframes react-silly-shake {
+      0%   { transform: rotate(0deg); }
+      15%  { transform: rotate(-10deg); }
+      30%  { transform: rotate(10deg); }
+      45%  { transform: rotate(-10deg); }
+      60%  { transform: rotate(10deg); }
+      75%  { transform: rotate(-6deg); }
+      88%  { transform: rotate(4deg); }
+      100% { transform: rotate(0deg); }
+    }
+
+    @keyframes react-silly-tongue {
+      0%   { opacity: 0;  display: block; }
+      20%  { opacity: 1; }
+      80%  { opacity: 1; }
+      100% { opacity: 0; }
+    }
+
+    .reaction-silly {
+      animation: none !important;
+    }
+
+    .reaction-silly #llama-head {
+      animation: react-silly-shake 700ms ease-in-out both;
+    }
+
+    .reaction-silly #llama-tongue {
+      display: block !important;
+      animation: react-silly-tongue 700ms ease-in-out both !important;
+    }
+
+    /* ── Surprised: wide eyes + quick pop-scale ──────────────────────*/
+    @keyframes react-surprised {
+      0%   { transform: scale(1); }
+      15%  { transform: scale(1.18); }
+      35%  { transform: scale(0.94); }
+      55%  { transform: scale(1.06); }
+      75%  { transform: scale(0.98); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes react-surprised-eyes {
+      0%   { transform: scaleY(1); }
+      20%  { transform: scaleY(1.45); }
+      75%  { transform: scaleY(1.45); }
+      100% { transform: scaleY(1); }
+    }
+
+    .reaction-surprised {
+      animation: react-surprised 700ms cubic-bezier(0.36, 0.07, 0.19, 0.97) both !important;
+    }
+
+    .reaction-surprised #llama-eye-left,
+    .reaction-surprised #llama-eye-right {
+      animation: react-surprised-eyes 700ms ease-in-out both;
+      transform-origin: center;
+    }
+
+    /* ── Love_Mode: full 360° spin ───────────────────────────────────*/
+    @keyframes react-love_mode {
+      0%   { transform: rotate(0deg)   scale(1); }
+      50%  { transform: rotate(180deg) scale(1.08); }
+      100% { transform: rotate(360deg) scale(1); }
+    }
+
+    .reaction-love_mode {
+      animation: react-love_mode 1000ms ease-in-out both !important;
+    }
+
+    /* ── Cheeky: head-tilt to one side + wink (right eye) ───────────*/
+    @keyframes react-cheeky-tilt {
+      0%   { transform: rotate(0deg); }
+      30%  { transform: rotate(14deg); }
+      70%  { transform: rotate(14deg); }
+      100% { transform: rotate(0deg); }
+    }
+
+    @keyframes react-cheeky-wink {
+      0%   { transform: scaleY(1); }
+      30%  { transform: scaleY(0.08); }
+      70%  { transform: scaleY(0.08); }
+      100% { transform: scaleY(1); }
+    }
+
+    .reaction-cheeky {
+      animation: none !important;
+    }
+
+    .reaction-cheeky #llama-head {
+      animation: react-cheeky-tilt 900ms ease-in-out both;
+    }
+
+    /* Wink: close the right eye */
+    .reaction-cheeky #llama-eye-right {
+      animation: react-cheeky-wink 900ms ease-in-out both;
+      transform-origin: center;
+    }
+
+    /* ── Curious: ear wiggle rotation ────────────────────────────────*/
+    @keyframes react-curious-ear-left {
+      0%   { transform: rotate(0deg); }
+      20%  { transform: rotate(-18deg); }
+      45%  { transform: rotate(10deg); }
+      65%  { transform: rotate(-10deg); }
+      82%  { transform: rotate(6deg); }
+      100% { transform: rotate(0deg); }
+    }
+
+    @keyframes react-curious-ear-right {
+      0%   { transform: rotate(0deg); }
+      20%  { transform: rotate(18deg); }
+      45%  { transform: rotate(-10deg); }
+      65%  { transform: rotate(10deg); }
+      82%  { transform: rotate(-6deg); }
+      100% { transform: rotate(0deg); }
+    }
+
+    .reaction-curious {
+      animation: none !important;
+    }
+
+    .reaction-curious #llama-ear-left {
+      animation: react-curious-ear-left 800ms ease-in-out both;
+    }
+
+    .reaction-curious #llama-ear-right {
+      animation: react-curious-ear-right 800ms ease-in-out both;
+    }
+
+    /* ═══════════════════════════════════════════════════════════════
+       Reduced-motion overrides (Requirement 9.5)
+       All transform-based reaction animations are replaced by a
+       200ms opacity fade when prefers-reduced-motion: reduce is set.
+    ══════════════════════════════════════════════════════════════════ */
+    @media (prefers-reduced-motion: reduce) {
+      @keyframes react-reduced-fade {
+        0%   { opacity: 1; }
+        50%  { opacity: 0.55; }
+        100% { opacity: 1; }
+      }
+
+      /* Override every .reaction-* class on #llama-svg */
+      .reaction-happy,
+      .reaction-blushing,
+      .reaction-excited,
+      .reaction-sleepy,
+      .reaction-silly,
+      .reaction-surprised,
+      .reaction-love_mode,
+      .reaction-cheeky,
+      .reaction-curious {
+        animation: react-reduced-fade 200ms ease-in-out both !important;
+      }
+
+      /* Suppress all child animations that were declared above */
+      .reaction-blushing #llama-cheek-left,
+      .reaction-blushing #llama-cheek-right,
+      .reaction-sleepy   #llama-head,
+      .reaction-sleepy   #llama-eye-left,
+      .reaction-sleepy   #llama-eye-right,
+      .reaction-silly    #llama-head,
+      .reaction-silly    #llama-tongue,
+      .reaction-surprised #llama-eye-left,
+      .reaction-surprised #llama-eye-right,
+      .reaction-cheeky   #llama-head,
+      .reaction-cheeky   #llama-eye-right,
+      .reaction-curious  #llama-ear-left,
+      .reaction-curious  #llama-ear-right {
+        animation: none !important;
+      }
+
+      /* Keep tongue hidden in reduced-motion mode */
+      .reaction-silly #llama-tongue {
+        display: none !important;
+      }
+    }
+
+    /* ── .reaction-reduced — explicit JS-applied reduced-motion class ──────
+       Used by AnimationController.applyReducedMotion() regardless of the OS
+       media-query state. 200ms opacity fade (Requirement 9.5).
+    ───────────────────────────────────────────────────────────────────────── */
+    @keyframes react-reduced-fade-standalone {
+      0%   { opacity: 1; }
+      50%  { opacity: 0.55; }
+      100% { opacity: 1; }
+    }
+
+    .reaction-reduced {
+      animation: react-reduced-fade-standalone 200ms ease-in-out both !important;
+    }
+
+    /* ═══════════════════════════════════════════════════════════════
+       Particle System
+       Requirements: 11.1, 11.2, 11.3, 11.4
+    ══════════════════════════════════════════════════════════════════ */
+
+    /* Floats a particle upward and fades it out over the animation-duration
+       set inline by ParticleSystem.spawn(). */
+    @keyframes particle-float {
+      0%   { transform: translateY(0)   scale(1);    opacity: 1; }
+      60%  { transform: translateY(-55px) scale(1.1); opacity: 0.9; }
+      100% { transform: translateY(-90px) scale(0.8); opacity: 0; }
+    }
+
+    /* Applied to every spawned <span> particle. */
+    .particle {
+      display: inline-block;
+      position: fixed;
+      pointer-events: none;
+      user-select: none;
+      -webkit-user-select: none;
+      font-size: 1.5rem;
+      line-height: 1;
+      z-index: 9999;
+      animation-name: particle-float;
+      animation-timing-function: ease-out;
+      animation-fill-mode: forwards;
+      /* animation-duration is set inline per particle by ParticleSystem.spawn() */
+    }
+
+    /* Suppress particle motion in reduced-motion mode (Requirement 9.5) */
+    @media (prefers-reduced-motion: reduce) {
+      @keyframes particle-fade-only {
+        0%   { opacity: 1; }
+        100% { opacity: 0; }
+      }
+
+      .particle {
+        animation-name: particle-fade-only;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Root app container -->
+  <div id="app">
+
+    <!-- Title area -->
+    <div id="title-area" class="text-center w-full">
+      <h1 class="text-4xl font-extrabold tracking-tight" style="color: var(--color-warm-brown);">Llama Love Club</h1>
+      <p class="mt-1 text-lg font-semibold" style="color: var(--color-warm-brown); opacity: 0.8;">A little love goes a long way ♡</p>
+    </div>
+
+    <!-- Llama + speech bubble (populated by later tasks) -->
+    <div id="llama-container">
+
+      <!-- Speech bubble — hidden until the first pet event (opacity 0, .visible class adds opacity 1) -->
+      <div id="speech-bubble" role="status" aria-live="polite">Click me! 💕</div>
+
+      <!--
+        Inline SVG Llama
+        Each major visual part has its own id so CSS @keyframes and JS
+        can address them independently for per-reaction animations.
+        viewBox is 240×260 — llama fills most of the canvas,
+        grassy patch sits at the bottom.
+      -->
+      <svg
+        id="llama-svg"
+        viewBox="0 0 240 260"
+        xmlns="http://www.w3.org/2000/svg"
+        tabindex="0"
+        aria-label="Pet the llama"
+        role="img"
+      >
+        <!-- ── Grassy patch ─────────────────────────────────────── -->
+        <ellipse cx="120" cy="248" rx="95" ry="14" fill="#8BC34A" />
+        <!-- Grass tufts -->
+        <path d="M42 244 Q45 234 48 244" fill="#7CB342" />
+        <path d="M56 242 Q59 230 62 242" fill="#7CB342" />
+        <path d="M168 242 Q172 231 176 242" fill="#7CB342" />
+        <path d="M182 244 Q185 235 188 244" fill="#7CB342" />
+        <path d="M120 240 Q124 228 128 240" fill="#7CB342" />
+
+        <!-- ── Flower decorations ───────────────────────────────── -->
+        <!-- Left flower -->
+        <g transform="translate(60,238)">
+          <circle cx="0" cy="-6" r="4" fill="#FFDEE9" />
+          <circle cx="4" cy="-2" r="4" fill="#FFDEE9" />
+          <circle cx="2" cy="3"  r="4" fill="#FFDEE9" />
+          <circle cx="-2" cy="3"  r="4" fill="#FFDEE9" />
+          <circle cx="-4" cy="-2" r="4" fill="#FFDEE9" />
+          <circle cx="0" cy="0"  r="3" fill="#FFD54F" />
+        </g>
+        <!-- Right flower -->
+        <g transform="translate(174,236)">
+          <circle cx="0" cy="-6" r="4" fill="#E6D5FF" />
+          <circle cx="4" cy="-2" r="4" fill="#E6D5FF" />
+          <circle cx="2" cy="3"  r="4" fill="#E6D5FF" />
+          <circle cx="-2" cy="3"  r="4" fill="#E6D5FF" />
+          <circle cx="-4" cy="-2" r="4" fill="#E6D5FF" />
+          <circle cx="0" cy="0"  r="3" fill="#FFD54F" />
+        </g>
+        <!-- Small center flower -->
+        <g transform="translate(120,241)">
+          <circle cx="0" cy="-5" r="3" fill="#B5FFFC" />
+          <circle cx="3" cy="-2" r="3" fill="#B5FFFC" />
+          <circle cx="2" cy="2"  r="3" fill="#B5FFFC" />
+          <circle cx="-2" cy="2"  r="3" fill="#B5FFFC" />
+          <circle cx="-3" cy="-2" r="3" fill="#B5FFFC" />
+          <circle cx="0" cy="0"  r="2.5" fill="#FFD54F" />
+        </g>
+
+        <!-- ── Legs (short, behind body) ──────────────────────────── -->
+        <!-- Left legs -->
+        <rect x="78"  y="204" width="18" height="38" rx="9"  fill="#D4A574" />
+        <rect x="100" y="204" width="18" height="38" rx="9"  fill="#C9966A" />
+        <!-- Right legs -->
+        <rect x="124" y="204" width="18" height="38" rx="9"  fill="#D4A574" />
+        <rect x="146" y="204" width="18" height="38" rx="9"  fill="#C9966A" />
+        <!-- Hooves -->
+        <ellipse cx="87"  cy="241" rx="10" ry="6"  fill="#A67C68" />
+        <ellipse cx="109" cy="241" rx="10" ry="6"  fill="#A67C68" />
+        <ellipse cx="133" cy="241" rx="10" ry="6"  fill="#A67C68" />
+        <ellipse cx="155" cy="241" rx="10" ry="6"  fill="#A67C68" />
+
+        <!-- ── Body ────────────────────────────────────────────────── -->
+        <ellipse
+          id="llama-body"
+          cx="120" cy="182"
+          rx="62"  ry="58"
+          fill="#FFF8E7"
+          stroke="#D4A574" stroke-width="2"
+        />
+        <!-- Fluffy chest tuft -->
+        <ellipse cx="120" cy="202" rx="30" ry="18" fill="#FFFFFF" opacity="0.6" />
+        <!-- Body shading -->
+        <ellipse cx="140" cy="175" rx="20" ry="30" fill="#F5E6C8" opacity="0.5" />
+
+        <!-- ── Neck ─────────────────────────────────────────────────── -->
+        <rect x="104" y="128" width="32" height="40" rx="16" fill="#FFF8E7" stroke="#D4A574" stroke-width="2" />
+
+        <!-- ── Ears ────────────────────────────────────────────────── -->
+        <!-- Left ear (tip points upper-left) -->
+        <g id="llama-ear-left" style="transform-origin: 88px 118px;">
+          <ellipse cx="88" cy="108" rx="13" ry="22" fill="#FFF8E7" stroke="#D4A574" stroke-width="2" transform="rotate(-15,88,118)" />
+          <ellipse cx="88" cy="108" rx="7"  ry="14" fill="#FFDEE9" transform="rotate(-15,88,118)" />
+        </g>
+        <!-- Right ear (tip points upper-right) -->
+        <g id="llama-ear-right" style="transform-origin: 152px 118px;">
+          <ellipse cx="152" cy="108" rx="13" ry="22" fill="#FFF8E7" stroke="#D4A574" stroke-width="2" transform="rotate(15,152,118)" />
+          <ellipse cx="152" cy="108" rx="7"  ry="14" fill="#FFDEE9" transform="rotate(15,152,118)" />
+        </g>
+
+        <!-- ── Head ────────────────────────────────────────────────── -->
+        <g id="llama-head" style="transform-origin: 120px 130px;">
+          <!-- Head shape -->
+          <ellipse cx="120" cy="118" rx="42" ry="38" fill="#FFF8E7" stroke="#D4A574" stroke-width="2" />
+          <!-- Snout -->
+          <ellipse cx="120" cy="136" rx="20" ry="13" fill="#F5E6C8" stroke="#D4A574" stroke-width="1.5" />
+
+          <!-- ── Eyes ──────────────────────────────────────────────── -->
+          <!-- Left eye (white sclera + dark iris + highlight) -->
+          <g id="llama-eye-left">
+            <ellipse cx="104" cy="113" rx="10" ry="11" fill="white" stroke="#A67C68" stroke-width="1.5" />
+            <ellipse cx="104" cy="114" rx="6"  ry="7"  fill="#3E2723" />
+            <circle  cx="106" cy="111" r="2"   fill="white" />
+          </g>
+          <!-- Right eye -->
+          <g id="llama-eye-right">
+            <ellipse cx="136" cy="113" rx="10" ry="11" fill="white" stroke="#A67C68" stroke-width="1.5" />
+            <ellipse cx="136" cy="114" rx="6"  ry="7"  fill="#3E2723" />
+            <circle  cx="138" cy="111" r="2"   fill="white" />
+          </g>
+
+          <!-- ── Cheeks (hidden by default, shown for Blushing) ────── -->
+          <circle id="llama-cheek-left"  cx="93"  cy="127" r="11" fill="#FFB3C1" opacity="0" />
+          <circle id="llama-cheek-right" cx="147" cy="127" r="11" fill="#FFB3C1" opacity="0" />
+
+          <!-- ── Mouth / smile ──────────────────────────────────────── -->
+          <g id="llama-mouth">
+            <!-- Tiny W-shaped smile -->
+            <path d="M112 138 Q116 143 120 139 Q124 143 128 138"
+                  fill="none" stroke="#A67C68" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+          </g>
+
+          <!-- ── Tongue (hidden by default, shown for Silly) ───────── -->
+          <ellipse
+            id="llama-tongue"
+            cx="120" cy="147"
+            rx="8" ry="6"
+            fill="#FF8A80"
+            stroke="#E57373" stroke-width="1"
+            style="display:none;"
+          />
+
+          <!-- ── Nose nostrils ──────────────────────────────────────── -->
+          <ellipse cx="114" cy="134" rx="3" ry="2" fill="#C9966A" />
+          <ellipse cx="126" cy="134" rx="3" ry="2" fill="#C9966A" />
+        </g>
+        <!-- end #llama-head -->
+
+      </svg>
+      <!-- end #llama-svg -->
+
+    </div>
+
+    <!-- Stats bar -->
+    <div id="stats-bar" class="w-full" style="max-width:640px;">
+
+      <!-- Three glassmorphism counter cards -->
+      <div class="flex flex-wrap justify-center gap-3 mb-3">
+
+        <!-- Total Pets -->
+        <div id="counter-pets"
+             style="background:rgba(255,255,255,0.3);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,0.4);border-radius:9999px;"
+             class="flex items-center gap-2 px-5 py-2 shadow-sm">
+          <span class="text-xl" aria-hidden="true">❤️</span>
+          <div class="flex flex-col items-center leading-tight">
+            <span class="text-xs font-semibold" style="color:var(--color-warm-brown);opacity:0.75;">Total Pets</span>
+            <span id="affection-counter-live"
+                  aria-live="polite"
+                  class="text-xl font-extrabold"
+                  style="color:var(--color-warm-brown);">0</span>
+          </div>
+        </div>
+
+        <!-- Happiness Level -->
+        <div id="counter-happiness"
+             style="background:rgba(255,255,255,0.3);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,0.4);border-radius:9999px;"
+             class="flex items-center gap-2 px-5 py-2 shadow-sm">
+          <span class="text-xl" aria-hidden="true">✨</span>
+          <div class="flex flex-col items-center leading-tight">
+            <span class="text-xs font-semibold" style="color:var(--color-warm-brown);opacity:0.75;">Happiness Level</span>
+            <span id="happiness-value"
+                  class="text-xl font-extrabold"
+                  style="color:var(--color-warm-brown);">0</span>
+          </div>
+        </div>
+
+        <!-- Love Streak -->
+        <div id="counter-streak"
+             style="background:rgba(255,255,255,0.3);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,0.4);border-radius:9999px;"
+             class="flex items-center gap-2 px-5 py-2 shadow-sm">
+          <span class="text-xl" aria-hidden="true">🌸</span>
+          <div class="flex flex-col items-center leading-tight">
+            <span class="text-xs font-semibold" style="color:var(--color-warm-brown);opacity:0.75;">Love Streak</span>
+            <span id="streak-value"
+                  class="text-xl font-extrabold"
+                  style="color:var(--color-warm-brown);">0</span>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Reset + Mute button row -->
+      <div class="flex justify-center items-center gap-3">
+
+        <!-- Reset button -->
+        <button id="btn-reset"
+                type="button"
+                style="background:rgba(255,255,255,0.3);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,0.4);border-radius:9999px;color:var(--color-warm-brown);"
+                class="px-5 py-2 text-sm font-bold shadow-sm transition-opacity hover:opacity-80 focus-visible:outline focus-visible:outline-2"
+                aria-label="Reset progress">
+          🔄 Reset
+        </button>
+
+        <!-- Mute / Unmute button -->
+        <button id="btn-mute"
+                type="button"
+                tabindex="0"
+                style="background:rgba(255,255,255,0.3);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,0.4);border-radius:9999px;color:var(--color-warm-brown);"
+                class="px-4 py-2 text-sm font-bold shadow-sm transition-opacity hover:opacity-80 focus-visible:outline focus-visible:outline-2"
+                aria-label="Mute sounds">
+          🔊
+        </button>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ── PersistenceLayer ──────────────────────────────────────────────────
+      // Reads and writes app state to localStorage under the key 'llamaLoveClub'.
+      //
+      // PersistedState schema:
+      //   { affectionCounter: number, triggeredMilestones: number[], isMuted: boolean }
+
+      const STORAGE_KEY = 'llamaLoveClub';
+
+      const PersistenceLayer = {
+        /**
+         * Serialize and write state to localStorage.
+         * Silently swallows errors (e.g. private-browsing quota failures).
+         *
+         * @param {{ affectionCounter: number, triggeredMilestones: number[], isMuted?: boolean }} state
+         */
+        save(state) {
+          try {
+            const payload = {
+              affectionCounter:    state.affectionCounter,
+              triggeredMilestones: state.triggeredMilestones,
+              isMuted:             typeof state.isMuted === 'boolean' ? state.isMuted : false,
+            };
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+          } catch (_) {
+            // localStorage may be unavailable; app continues in-memory.
+          }
+        },
+
+        /**
+         * Read and deserialize state from localStorage.
+         *
+         * Returns null when:
+         *   - the key is absent,
+         *   - the stored value is not valid JSON,
+         *   - `affectionCounter` is not a number, or
+         *   - `triggeredMilestones` is not an array.
+         *
+         * `isMuted` defaults to false when absent from the stored object.
+         *
+         * @returns {{ affectionCounter: number, triggeredMilestones: number[], isMuted: boolean } | null}
+         */
+        load() {
+          try {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if (raw === null) return null;
+
+            const parsed = JSON.parse(raw);
+
+            // Validate required fields.
+            if (typeof parsed.affectionCounter !== 'number') return null;
+            if (!Array.isArray(parsed.triggeredMilestones))  return null;
+
+            return {
+              affectionCounter:    parsed.affectionCounter,
+              triggeredMilestones: parsed.triggeredMilestones,
+              isMuted:             typeof parsed.isMuted === 'boolean' ? parsed.isMuted : false,
+            };
+          } catch (_) {
+            return null;
+          }
+        },
+      };
+
+      // Expose to window so other modules (and tests) can access it.
+      window.PersistenceLayer = PersistenceLayer;
+
+      // ── StateManager ──────────────────────────────────────────────────────
+      // Owns the runtime app state and coordinates with PersistenceLayer.
+      //
+      // AppState (runtime):
+      //   {
+      //     affectionCounter:    number,       // ≥ 0, integer
+      //     triggeredMilestones: number[],     // threshold values already reached
+      //     loveStreak:          number,       // ≥ 0 (not persisted)
+      //   }
+      //
+      // Requirements: 6.2, 6.3, 7.3, 7.4
+
+      function defaultState() {
+        return {
+          affectionCounter:    0,
+          triggeredMilestones: [],
+          loveStreak:          0,
+        };
+      }
+
+      let appState = defaultState();
+
+      const StateManager = {
+        /**
+         * Restore state from localStorage.
+         * Falls back to defaults when nothing is stored or data is malformed.
+         * loveStreak is always initialised to 0 (never persisted).
+         * Requirements: 6.2, 6.3
+         */
+        loadFromPersistence() {
+          const saved = PersistenceLayer.load();
+          if (saved !== null) {
+            appState = {
+              affectionCounter:    saved.affectionCounter,
+              triggeredMilestones: Array.isArray(saved.triggeredMilestones)
+                ? [...saved.triggeredMilestones]
+                : [],
+              loveStreak: 0,
+            };
+          } else {
+            appState = defaultState();
+          }
+        },
+
+        /** Return a shallow copy of the current app state. */
+        getState() {
+          return {
+            affectionCounter:    appState.affectionCounter,
+            triggeredMilestones: [...appState.triggeredMilestones],
+            loveStreak:          appState.loveStreak,
+          };
+        },
+
+        /**
+         * Zero counter, streak, and milestone set.
+         * Caller is responsible for saving via PersistenceLayer.
+         * Requirements: 7.3, 7.4
+         */
+        reset() {
+          appState = defaultState();
+        },
+
+        // Internal helpers (used by later modules)
+        _incrementCounter()          { appState.affectionCounter += 1; },
+        _incrementStreak()           { appState.loveStreak += 1; },
+        _resetStreak()               { appState.loveStreak = 0; },
+        _addTriggeredMilestone(thr)  {
+          if (!appState.triggeredMilestones.includes(thr)) {
+            appState.triggeredMilestones.push(thr);
+          }
+        },
+      };
+
+      // Expose to window for later modules and debugging.
+      window.StateManager = StateManager;
+
+      // ── ReactionEngine ────────────────────────────────────────────────────
+      // Owns the nine ReactionType constants, the MESSAGES pool, and pick().
+      // Requirements: 1.2, 1.5
+
+      /** @type {string[]} */
+      const REACTION_TYPES = [
+        'Happy', 'Blushing', 'Excited', 'Sleepy', 'Silly',
+        'Surprised', 'Love_Mode', 'Cheeky', 'Curious',
+      ];
+
+      /** @type {Record<string, string[]>} */
+      const MESSAGES = {
+        Happy:     ["You're the best! 🌟", "So happy! 💛", "This is my favorite! 🎉"],
+        Blushing:  ["Oh stop it, you! 🌸", "You make me blush 💕", "Heehee~ 🌷"],
+        Excited:   ["YAAAAY! 🎉", "I love this! ✨", "More! More! More! 🌈"],
+        Sleepy:    ["Mmmm... zzzz 💤", "So cozy... 🌙", "Just five more minutes... 😴"],
+        Silly:     ["Blehhhh! 😛", "Gotcha! 👅", "Silly llama says hi! 🤪"],
+        Surprised: ["Whoa!! 😲", "Didn't see that coming! 💥", "Eek! 😱"],
+        Love_Mode: ["I love you SO much! 💖💖💖", "Heart eyes forever! 😍", "You are my person! 💗"],
+        Cheeky:    ["Hehe, got ya! 😏", "Wink wink~ 😉", "Cheeky llama strikes again! 😜"],
+        Curious:   ["Hmm... what's that? 🤔", "Tell me more! 👂", "Investigating... 🔍"],
+      };
+
+      const ReactionEngine = {
+        /**
+         * Pick a random ReactionType that differs from `previous`.
+         * If the first random draw equals `previous`, performs one re-draw
+         * by advancing a random offset within the remaining 8 types.
+         *
+         * @param {string | null} previous
+         * @returns {string}
+         */
+        pick(previous) {
+          const idx = Math.floor(Math.random() * REACTION_TYPES.length);
+          let result = REACTION_TYPES[idx];
+
+          // Re-draw once if result matches the previous reaction (Requirement 1.5).
+          if (result === previous) {
+            const newIdx = (idx + 1 + Math.floor(Math.random() * (REACTION_TYPES.length - 1))) % REACTION_TYPES.length;
+            result = REACTION_TYPES[newIdx];
+          }
+
+          return result;
+        },
+
+        /**
+         * Return a random message string for the given reaction.
+         * @param {string} reaction
+         * @returns {string}
+         */
+        getMessage(reaction) {
+          const pool = MESSAGES[reaction];
+          return pool[Math.floor(Math.random() * pool.length)];
+        },
+
+        // Expose constants for use by other modules.
+        REACTION_TYPES,
+        MESSAGES,
+      };
+
+      // Expose to window for later modules and debugging.
+      window.ReactionEngine = ReactionEngine;
+
+      // ── AudioEngine ───────────────────────────────────────────────────────
+      // Synthesises all sounds programmatically via the Web Audio API.
+      // No external audio files required.
+      //
+      // Module-level guards ensure:
+      //  - No AudioContext is created before the first user gesture (Req 12.17)
+      //  - AudioContext creation failure degrades silently (Req 12.18)
+      //  - Muted state suppresses all OscillatorNode creation/start (Req 12.15)
+      //
+      // Requirements: 12.1–12.19
+
+      let _audioCtx = null;
+      let _userGestureReceived = false;
+      let _audioDisabled = false;
+      let _isMuted = false;
+
+      // ── Internal audio helpers ─────────────────────────────────────────────
+
+      function _makeGain(initialGain) {
+        const gain = _audioCtx.createGain();
+        gain.gain.setValueAtTime(initialGain !== undefined ? initialGain : 0.18, _audioCtx.currentTime);
+        gain.connect(_audioCtx.destination);
+        return gain;
+      }
+
+      // ── Sound synthesisers ─────────────────────────────────────────────────
+
+      function _playPet() {
+        const now = _audioCtx.currentTime;
+        const gain = _makeGain(0.15);
+        gain.gain.linearRampToValueAtTime(0, now + 0.08);
+        const osc = _audioCtx.createOscillator();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(440, now);
+        osc.frequency.linearRampToValueAtTime(220, now + 0.08);
+        osc.connect(gain);
+        osc.start(now);
+        osc.stop(now + 0.08);
+      }
+
+      function _playHappy() {
+        const now = _audioCtx.currentTime;
+        [200, 300, 400].forEach(function (freq, i) {
+          const gain = _makeGain(0.14);
+          gain.gain.linearRampToValueAtTime(0, now + 0.1 * (i + 1));
+          const osc = _audioCtx.createOscillator();
+          osc.type = 'square';
+          osc.frequency.setValueAtTime(freq, now + 0.1 * i);
+          osc.connect(gain);
+          osc.start(now + 0.1 * i);
+          osc.stop(now + 0.1 * (i + 1));
+        });
+      }
+
+      function _playBlushing() {
+        const now = _audioCtx.currentTime;
+        [350, 450].forEach(function (freq) {
+          const gain = _makeGain(0.1);
+          gain.gain.linearRampToValueAtTime(0, now + 0.4);
+          const osc = _audioCtx.createOscillator();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now);
+          osc.connect(gain);
+          osc.start(now);
+          osc.stop(now + 0.4);
+        });
+      }
+
+      function _playExcited() {
+        const now = _audioCtx.currentTime;
+        const gain = _makeGain(0.14);
+        gain.gain.linearRampToValueAtTime(0, now + 0.25);
+        const osc = _audioCtx.createOscillator();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(200, now);
+        osc.frequency.linearRampToValueAtTime(600, now + 0.25);
+        osc.connect(gain);
+        osc.start(now);
+        osc.stop(now + 0.25);
+      }
+
+      function _playSleepy() {
+        const now = _audioCtx.currentTime;
+        const gain = _makeGain(0.12);
+        gain.gain.linearRampToValueAtTime(0, now + 0.6);
+        const osc = _audioCtx.createOscillator();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(300, now);
+        osc.frequency.linearRampToValueAtTime(150, now + 0.6);
+        osc.connect(gain);
+        osc.start(now);
+        osc.stop(now + 0.6);
+      }
+
+      function _playSilly() {
+        const now = _audioCtx.currentTime;
+        const gain = _makeGain(0.14);
+        gain.gain.linearRampToValueAtTime(0, now + 0.3);
+        const carrier = _audioCtx.createOscillator();
+        carrier.type = 'sine';
+        carrier.frequency.setValueAtTime(300, now);
+        const modulator = _audioCtx.createOscillator();
+        modulator.type = 'sine';
+        modulator.frequency.setValueAtTime(20, now);
+        const modGain = _audioCtx.createGain();
+        modGain.gain.setValueAtTime(80, now);
+        modulator.connect(modGain);
+        modGain.connect(carrier.frequency);
+        carrier.connect(gain);
+        modulator.start(now);
+        carrier.start(now);
+        modulator.stop(now + 0.3);
+        carrier.stop(now + 0.3);
+      }
+
+      function _playSurprised() {
+        const now = _audioCtx.currentTime;
+        const gain = _makeGain(0.18);
+        gain.gain.linearRampToValueAtTime(0, now + 0.15);
+        const osc = _audioCtx.createOscillator();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(500, now);
+        osc.frequency.linearRampToValueAtTime(800, now + 0.05);
+        osc.frequency.linearRampToValueAtTime(500, now + 0.15);
+        osc.connect(gain);
+        osc.start(now);
+        osc.stop(now + 0.15);
+      }
+
+      function _playLoveMode() {
+        const now = _audioCtx.currentTime;
+        [300, 375, 450].forEach(function (freq) {
+          const gain = _audioCtx.createGain();
+          gain.gain.setValueAtTime(0, now);
+          gain.gain.linearRampToValueAtTime(0.1, now + 0.1);
+          gain.gain.setValueAtTime(0.1, now + 0.6);
+          gain.gain.linearRampToValueAtTime(0, now + 0.8);
+          gain.connect(_audioCtx.destination);
+          const osc = _audioCtx.createOscillator();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now);
+          osc.connect(gain);
+          osc.start(now);
+          osc.stop(now + 0.8);
+        });
+      }
+
+      function _playCheeky() {
+        const now = _audioCtx.currentTime;
+        [400, 600].forEach(function (freq, i) {
+          const gain = _makeGain(0.14);
+          gain.gain.linearRampToValueAtTime(0, now + 0.1 * (i + 1));
+          const osc = _audioCtx.createOscillator();
+          osc.type = 'square';
+          osc.frequency.setValueAtTime(freq, now + 0.1 * i);
+          osc.connect(gain);
+          osc.start(now + 0.1 * i);
+          osc.stop(now + 0.1 * (i + 1));
+        });
+      }
+
+      function _playCurious() {
+        const now = _audioCtx.currentTime;
+        const gain = _makeGain(0.14);
+        gain.gain.linearRampToValueAtTime(0, now + 0.3);
+        const carrier = _audioCtx.createOscillator();
+        carrier.type = 'sine';
+        carrier.frequency.setValueAtTime(300, now);
+        carrier.frequency.linearRampToValueAtTime(500, now + 0.3);
+        const vibrato = _audioCtx.createOscillator();
+        vibrato.type = 'sine';
+        vibrato.frequency.setValueAtTime(8, now);
+        const vibratoGain = _audioCtx.createGain();
+        vibratoGain.gain.setValueAtTime(5, now);
+        vibrato.connect(vibratoGain);
+        vibratoGain.connect(carrier.frequency);
+        carrier.connect(gain);
+        vibrato.start(now);
+        carrier.start(now);
+        vibrato.stop(now + 0.3);
+        carrier.stop(now + 0.3);
+      }
+
+      function _playMilestone() {
+        const now = _audioCtx.currentTime;
+        [400, 500, 600, 800].forEach(function (freq, i) {
+          const type = i % 2 === 0 ? 'square' : 'sine';
+          const gain = _makeGain(0.14);
+          const start = now + 0.125 * i;
+          const end   = now + 0.125 * (i + 1);
+          gain.gain.linearRampToValueAtTime(0, end);
+          const osc = _audioCtx.createOscillator();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, start);
+          osc.connect(gain);
+          osc.start(start);
+          osc.stop(end);
+        });
+      }
+
+      const _SOUND_MAP = {
+        pet:       _playPet,
+        Happy:     _playHappy,
+        Blushing:  _playBlushing,
+        Excited:   _playExcited,
+        Sleepy:    _playSleepy,
+        Silly:     _playSilly,
+        Surprised: _playSurprised,
+        Love_Mode: _playLoveMode,
+        Cheeky:    _playCheeky,
+        Curious:   _playCurious,
+        milestone: _playMilestone,
+      };
+
+      // ── Public AudioEngine API ─────────────────────────────────────────────
+
+      const AudioEngine = {
+        /**
+         * Initialise the AudioContext on the first user gesture.
+         * Subsequent calls are no-ops.
+         * Requirements: 12.1, 12.17, 12.18
+         */
+        init() {
+          if (_userGestureReceived || _audioDisabled) return;
+          try {
+            _audioCtx = new AudioContext();
+            _userGestureReceived = true;
+          } catch (_) {
+            _audioDisabled = true;
+          }
+        },
+
+        /**
+         * Synthesise and play the sound profile for the given event.
+         * No-op if audio is disabled, gesture not yet received, or muted.
+         * Requirements: 12.2–12.12, 12.15, 12.17, 12.18
+         *
+         * @param {string} event
+         */
+        play(event) {
+          if (_audioDisabled || !_userGestureReceived || _isMuted) return;
+          const fn = _SOUND_MAP[event];
+          if (fn) fn();
+        },
+
+        /**
+         * Set the mute state, update the mute button UI, and persist the preference.
+         * Requirements: 12.13, 12.14, 12.15, 12.16
+         *
+         * @param {boolean} muted
+         */
+        setMuted(muted) {
+          _isMuted = muted;
+          const btn = document.getElementById('btn-mute');
+          if (btn) {
+            btn.setAttribute('aria-label', muted ? 'Unmute sounds' : 'Mute sounds');
+            btn.textContent = muted ? '🔇' : '🔊';
+          }
+          const saved = PersistenceLayer.load();
+          PersistenceLayer.save({
+            affectionCounter:    saved ? saved.affectionCounter    : 0,
+            triggeredMilestones: saved ? saved.triggeredMilestones : [],
+            isMuted:             _isMuted,
+          });
+        },
+
+        /**
+         * Returns the current mute state.
+         * Requirements: 12.15
+         *
+         * @returns {boolean}
+         */
+        isMuted() {
+          return _isMuted;
+        },
+
+        /**
+         * Restore the mute preference from localStorage.
+         * Called during app initialisation before any sound can play.
+         * Requirements: 12.16
+         */
+        restoreFromPersistence() {
+          const saved = PersistenceLayer.load();
+          if (saved !== null && typeof saved.isMuted === 'boolean') {
+            _isMuted = saved.isMuted;
+            const btn = document.getElementById('btn-mute');
+            if (btn) {
+              btn.setAttribute('aria-label', _isMuted ? 'Unmute sounds' : 'Mute sounds');
+              btn.textContent = _isMuted ? '🔇' : '🔊';
+            }
+          }
+        },
+      };
+
+      // Expose to window for later modules and debugging.
+      window.AudioEngine = AudioEngine;
+
+      // ── AnimationController ───────────────────────────────────────────────
+      // Applies and removes CSS reaction classes on #llama-svg.
+      // Respects the user's prefers-reduced-motion setting.
+      //
+      // Requirements: 1.6, 3.10, 9.5
+
+      /** Regex matching any class that starts with "reaction-". */
+      const _REACTION_CLASS_PATTERN = /^reaction-/;
+
+      /** Fallback timeout in ms (> max CSS animation duration of 1200ms). */
+      const _FALLBACK_TIMEOUT_MS = 1300;
+
+      /** Class applied in reduced-motion mode instead of transform animations. */
+      const _REDUCED_CLASS = 'reaction-reduced';
+
+      /**
+       * Whether prefers-reduced-motion is currently active.
+       * Updated via a matchMedia change listener so changes take effect without reload.
+       * Requirement 9.5
+       */
+      let _reducedMotion = false;
+
+      (function _initReducedMotion() {
+        const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+        _reducedMotion = mq.matches;
+        mq.addEventListener('change', function (e) {
+          _reducedMotion = e.matches;
+        });
+      })();
+
+      /**
+       * Remove every class that starts with "reaction-" from an element.
+       * @param {Element} el
+       */
+      function _clearReactionClasses(el) {
+        Array.from(el.classList)
+          .filter(function (c) { return _REACTION_CLASS_PATTERN.test(c); })
+          .forEach(function (c) { el.classList.remove(c); });
+      }
+
+      const AnimationController = {
+        /**
+         * Apply a full transform-based reaction animation to #llama-svg.
+         *
+         * 1. Remove any existing .reaction-* class so the new animation starts fresh.
+         * 2. Add `.reaction-${reaction.toLowerCase()}`.
+         * 3. Remove the class when the first `animationend` event fires on #llama-svg.
+         * 4. 1300ms fallback removes the class if `animationend` never arrives.
+         *
+         * @param {string} reaction
+         */
+        apply(reaction) {
+          const el = document.getElementById('llama-svg');
+          if (!el) return;
+
+          _clearReactionClasses(el);
+
+          const className = 'reaction-' + reaction.toLowerCase();
+          el.classList.add(className);
+
+          let cleaned = false;
+
+          function cleanup() {
+            if (cleaned) return;
+            cleaned = true;
+            el.classList.remove(className);
+          }
+
+          function onAnimEnd() {
+            el.removeEventListener('animationend', onAnimEnd);
+            clearTimeout(fallbackTimer);
+            cleanup();
+          }
+
+          el.addEventListener('animationend', onAnimEnd);
+
+          var fallbackTimer = setTimeout(function () {
+            el.removeEventListener('animationend', onAnimEnd);
+            cleanup();
+          }, _FALLBACK_TIMEOUT_MS);
+        },
+
+        /**
+         * Apply a 200ms opacity-fade animation (prefers-reduced-motion mode).
+         * Uses the .reaction-reduced class whose @keyframes is defined in CSS.
+         * Requirement 9.5
+         *
+         * @param {string} reaction - Kept for API symmetry; unused here.
+         */
+        applyReducedMotion(reaction) {
+          const el = document.getElementById('llama-svg');
+          if (!el) return;
+
+          _clearReactionClasses(el);
+          el.classList.add(_REDUCED_CLASS);
+
+          let cleaned = false;
+
+          function cleanup() {
+            if (cleaned) return;
+            cleaned = true;
+            el.classList.remove(_REDUCED_CLASS);
+          }
+
+          function onAnimEnd() {
+            el.removeEventListener('animationend', onAnimEnd);
+            clearTimeout(fallbackTimer);
+            cleanup();
+          }
+
+          el.addEventListener('animationend', onAnimEnd);
+
+          var fallbackTimer = setTimeout(function () {
+            el.removeEventListener('animationend', onAnimEnd);
+            cleanup();
+          }, _FALLBACK_TIMEOUT_MS);
+        },
+
+        /**
+         * Public entry point — delegates to `apply()` or `applyReducedMotion()`
+         * based on the current prefers-reduced-motion preference.
+         * Requirement 9.5
+         *
+         * @param {string} reaction
+         */
+        applyReaction(reaction) {
+          if (_reducedMotion) {
+            this.applyReducedMotion(reaction);
+          } else {
+            this.apply(reaction);
+          }
+        },
+      };
+
+      // Expose to window for later modules and debugging.
+      window.AnimationController = AnimationController;
+
+      // ── ParticleSystem ────────────────────────────────────────────────────
+      // Spawns, animates, and removes floating particle DOM elements.
+      //
+      // Requirements: 1.4, 11.1, 11.2, 11.3, 11.4, 11.5
+
+      /** Particle emoji types (Requirement 11.4). */
+      const PARTICLE_TYPES = ['❤️', '✨', '🌸'];
+
+      /**
+       * Love-Mode burst state.
+       * @type {number|null}
+       */
+      let _loveModeIntervalId = null;
+      let _loveModeStopTimerId = null;
+
+      const ParticleSystem = {
+        /**
+         * Spawn `count` particle <span> elements positioned near `origin`.
+         *
+         * - Picks a random emoji type per particle (Requirement 11.4)
+         * - Applies random horizontal drift within ±40px (Requirement 11.2)
+         * - Sets random animation duration 800–1500ms (Requirement 11.1)
+         * - Removes each span on animationend (Requirement 11.3)
+         * - 1600ms fallback setTimeout per particle (Requirement 11.3)
+         *
+         * @param {{ x: number, y: number }} origin
+         * @param {number} count
+         */
+        spawn(origin, count) {
+          for (let i = 0; i < count; i++) {
+            const type = PARTICLE_TYPES[Math.floor(Math.random() * PARTICLE_TYPES.length)];
+            const drift = (Math.random() * 2 - 1) * 40; // ±40px
+            const duration = 800 + Math.random() * 700; // 800–1500ms
+
+            const span = document.createElement('span');
+            span.textContent = type;
+            span.className = 'particle';
+            span.setAttribute('aria-hidden', 'true');
+
+            span.style.position  = 'fixed';
+            span.style.left      = (origin.x + drift) + 'px';
+            span.style.top       = origin.y + 'px';
+            span.style.fontSize  = '1.5rem';
+            span.style.lineHeight = '1';
+            span.style.zIndex    = '9999';
+            span.style.pointerEvents = 'none';
+            span.style.userSelect    = 'none';
+            span.style.animationDuration   = duration + 'ms';
+            span.style.animationFillMode   = 'forwards';
+
+            document.body.appendChild(span);
+
+            var removed = false;
+
+            (function (s) {
+              function remove() {
+                if (removed) return;
+                removed = true;
+                if (s.parentNode) s.parentNode.removeChild(s);
+              }
+
+              function onAnimEnd() {
+                s.removeEventListener('animationend', onAnimEnd);
+                clearTimeout(fallback);
+                remove();
+              }
+
+              s.addEventListener('animationend', onAnimEnd);
+
+              var fallback = setTimeout(function () {
+                s.removeEventListener('animationend', onAnimEnd);
+                remove();
+              }, 1600);
+            })(span);
+          }
+        },
+
+        /**
+         * Start a continuous Love Mode burst: spawn every 100ms for 2000ms.
+         * Requirement 11.5
+         *
+         * @param {{ x: number, y: number }} origin
+         */
+        startLoveModeBurst(origin) {
+          this.stopLoveModeBurst();
+
+          var self = this;
+          _loveModeIntervalId = setInterval(function () {
+            self.spawn(origin, 5);
+          }, 100);
+
+          _loveModeStopTimerId = setTimeout(function () {
+            self.stopLoveModeBurst();
+          }, 2000);
+        },
+
+        /** Clear the active Love Mode burst. */
+        stopLoveModeBurst() {
+          if (_loveModeIntervalId !== null) {
+            clearInterval(_loveModeIntervalId);
+            _loveModeIntervalId = null;
+          }
+          if (_loveModeStopTimerId !== null) {
+            clearTimeout(_loveModeStopTimerId);
+            _loveModeStopTimerId = null;
+          }
+        },
+      };
+
+      // Expose to window for later modules and debugging.
+      window.ParticleSystem = ParticleSystem;
+
+      // ── LoveStreakTimer ───────────────────────────────────────────────────
+      // Manages the 3-second idle timer that resets the Love Streak.
+      //
+      // Requirements: 4.4, 4.5
+
+      /** Duration before the streak is considered expired (ms). */
+      var STREAK_TIMEOUT_MS = 3000;
+
+      var _streakTimerId = null;
+      var _streakExpireCallback = null;
+
+      var LoveStreakTimer = {
+        /**
+         * Register the callback that fires when 3 seconds of idle time have
+         * elapsed. Replaces any previously registered callback.
+         *
+         * @param {Function} cb
+         */
+        onExpire: function (cb) {
+          _streakExpireCallback = cb;
+        },
+
+        /**
+         * Clear any existing timeout and start a fresh 3-second countdown.
+         * When the countdown completes, the registered expiry callback is called.
+         *
+         * Requirement 4.5
+         */
+        reset: function () {
+          if (_streakTimerId !== null) {
+            clearTimeout(_streakTimerId);
+            _streakTimerId = null;
+          }
+
+          _streakTimerId = setTimeout(function () {
+            _streakTimerId = null;
+            if (typeof _streakExpireCallback === 'function') {
+              _streakExpireCallback();
+            }
+          }, STREAK_TIMEOUT_MS);
+        },
+      };
+
+      // Expose to window for later modules and debugging.
+      window.LoveStreakTimer = LoveStreakTimer;
+
+      // Register the expiry callback: when the streak timer fires, zero the
+      // loveStreak in StateManager and refresh the counter displays.
+      LoveStreakTimer.onExpire(function () {
+        StateManager._resetStreak();
+        refreshCounterDisplays(StateManager.getState());
+      });
+
+      // ── Counter display helpers ───────────────────────────────────────────
+
+      /**
+       * Compute Happiness Level from the affection counter.
+       * Formula: min(100, floor(counter / 2))  — Requirement 4.3
+       */
+      function calcHappiness(counter) {
+        return Math.min(100, Math.floor(counter / 2));
+      }
+
+      /**
+       * Refresh all three counter card DOM elements.
+       * @param {{ affectionCounter: number, loveStreak: number }} state
+       */
+      function refreshCounterDisplays(state) {
+        const petsEl      = document.getElementById('affection-counter-live');
+        const happinessEl = document.getElementById('happiness-value');
+        const streakEl    = document.getElementById('streak-value');
+
+        if (petsEl)      petsEl.textContent      = String(state.affectionCounter);
+        if (happinessEl) happinessEl.textContent  = String(calcHappiness(state.affectionCounter));
+        if (streakEl)    streakEl.textContent      = String(state.loveStreak);
+      }
+
+      // ── App initialisation ────────────────────────────────────────────────
+      // Requirement 6.2: restore state on load; Requirement 7.2: reset button.
+
+      document.addEventListener('DOMContentLoaded', function () {
+        // Restore persisted state and sync the counter cards.
+        StateManager.loadFromPersistence();
+        refreshCounterDisplays(StateManager.getState());
+
+        // Requirement 12.16: restore muted preference before any sound can play.
+        AudioEngine.restoreFromPersistence();
+
+        // ── Mute button (Requirements 12.13, 12.14, 12.15) ───────────────
+        const btnMute = document.getElementById('btn-mute');
+        if (btnMute) {
+          btnMute.addEventListener('click', function () {
+            AudioEngine.setMuted(!AudioEngine.isMuted());
+          });
+          btnMute.addEventListener('keydown', function (e) {
+            if (e.key === ' ' || e.key === 'Enter') {
+              e.preventDefault();
+              AudioEngine.setMuted(!AudioEngine.isMuted());
+            }
+          });
+        }
+
+        // ── Reset button (Requirement 7.2, 7.3, 7.4) ─────────────────────
+        const btnReset = document.getElementById('btn-reset');
+        if (btnReset) {
+          btnReset.addEventListener('click', function () {
+            // Requirement 7.2: show a confirmation prompt before clearing.
+            const confirmed = window.confirm(
+              'Reset all your progress? This cannot be undone! 🦙'
+            );
+            if (!confirmed) return;
+
+            // Requirement 7.3: zero counter, milestones, streak.
+            StateManager.reset();
+
+            // Requirement 7.3: remove the localStorage entry.
+            PersistenceLayer.save({
+              affectionCounter:    0,
+              triggeredMilestones: [],
+              isMuted:             false,
+            });
+
+            // Requirement 7.4: refresh counter displays to 0.
+            refreshCounterDisplays(StateManager.getState());
+
+            // Hide the speech bubble if it was visible.
+            const bubble = document.getElementById('speech-bubble');
+            if (bubble) bubble.classList.remove('visible');
+          });
+        }
+      });
+
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,274 @@
+{
+  "pbtResults": {
+    "6.1 Write property test for PersistenceLayer round-trip (Property 4)": {
+      "status": "passed",
+      "lastRunTimestamp": 1796133679401
+    },
+    "6.2 Write property test for malformed persistence data (Property 5)": {
+      "status": "passed",
+      "lastRunTimestamp": 1796133687931
+    },
+    "9.1 Write property test for no consecutive identical reactions (Property 2)": {
+      "status": "passed",
+      "lastRunTimestamp": 1796135347543
+    },
+    "9.2 Write property test for uniform reaction distribution (Property 8)": {
+      "status": "passed",
+      "lastRunTimestamp": 1796135354384
+    },
+    "20.1 Write property test for muted AudioEngine creates no oscillator nodes (Property 10)": {
+      "status": "passed",
+      "lastRunTimestamp": 1796135848977
+    },
+    "20.2 Write property test for AudioEngine never plays before user gesture (Property 9)": {
+      "status": "passed",
+      "lastRunTimestamp": 1796135864362
+    },
+    "14.1 Write property test for Love Streak reset after 3-second idle (Property 7)": {
+      "status": "passed",
+      "lastRunTimestamp": 1796137560272
+    },
+    "15.1 Write property test for milestone triggering at most once (Property 6)": {
+      "status": "passed",
+      "lastRunTimestamp": 1796138003377
+    }
+  },
+  "executionHistory": {
+    "1. Scaffold HTML structure and load external dependencies": [
+      {
+        "executionId": "ff356c88-ef9b-49e6-ac87-9d994dfb4b43",
+        "chatSessionId": "sess_42bb9fc5-f3d4-4894-8d1d-321478a69f52",
+        "timestamp": 1796122107938
+      },
+      {
+        "executionId": "ff356c88-ef9b-49e6-ac87-9d994dfb4b43",
+        "chatSessionId": "sess_42bb9fc5-f3d4-4894-8d1d-321478a69f52",
+        "timestamp": 1796122115152
+      },
+      {
+        "executionId": "ff356c88-ef9b-49e6-ac87-9d994dfb4b43",
+        "chatSessionId": "sess_42bb9fc5-f3d4-4894-8d1d-321478a69f52",
+        "timestamp": 1796122158623
+      }
+    ],
+    "2. Implement background gradient animation and global layout": [
+      {
+        "executionId": "ff356c88-ef9b-49e6-ac87-9d994dfb4b43",
+        "chatSessionId": "sess_42bb9fc5-f3d4-4894-8d1d-321478a69f52",
+        "timestamp": 1796122108008
+      },
+      {
+        "executionId": "ff356c88-ef9b-49e6-ac87-9d994dfb4b43",
+        "chatSessionId": "sess_42bb9fc5-f3d4-4894-8d1d-321478a69f52",
+        "timestamp": 1796122163290
+      },
+      {
+        "executionId": "ff356c88-ef9b-49e6-ac87-9d994dfb4b43",
+        "chatSessionId": "sess_42bb9fc5-f3d4-4894-8d1d-321478a69f52",
+        "timestamp": 1796126715501
+      }
+    ],
+    "3. Build the inline SVG llama character": [
+      {
+        "executionId": "ff356c88-ef9b-49e6-ac87-9d994dfb4b43",
+        "chatSessionId": "sess_42bb9fc5-f3d4-4894-8d1d-321478a69f52",
+        "timestamp": 1796122108069
+      },
+      {
+        "executionId": "ff356c88-ef9b-49e6-ac87-9d994dfb4b43",
+        "chatSessionId": "sess_42bb9fc5-f3d4-4894-8d1d-321478a69f52",
+        "timestamp": 1796122169677
+      },
+      {
+        "executionId": "ff356c88-ef9b-49e6-ac87-9d994dfb4b43",
+        "chatSessionId": "sess_42bb9fc5-f3d4-4894-8d1d-321478a69f52",
+        "timestamp": 1796126720362
+      }
+    ],
+    "4. Add the Speech Bubble component": [
+      {
+        "executionId": "ff356c88-ef9b-49e6-ac87-9d994dfb4b43",
+        "chatSessionId": "sess_42bb9fc5-f3d4-4894-8d1d-321478a69f52",
+        "timestamp": 1796122108105
+      },
+      {
+        "executionId": "ff356c88-ef9b-49e6-ac87-9d994dfb4b43",
+        "chatSessionId": "sess_42bb9fc5-f3d4-4894-8d1d-321478a69f52",
+        "timestamp": 1796122173745
+      },
+      {
+        "executionId": "ff356c88-ef9b-49e6-ac87-9d994dfb4b43",
+        "chatSessionId": "sess_42bb9fc5-f3d4-4894-8d1d-321478a69f52",
+        "timestamp": 1796126724840
+      }
+    ],
+    "5. Build the Stats Bar UI": [
+      {
+        "executionId": "ff356c88-ef9b-49e6-ac87-9d994dfb4b43",
+        "chatSessionId": "sess_42bb9fc5-f3d4-4894-8d1d-321478a69f52",
+        "timestamp": 1796122108147
+      },
+      {
+        "executionId": "ff356c88-ef9b-49e6-ac87-9d994dfb4b43",
+        "chatSessionId": "sess_42bb9fc5-f3d4-4894-8d1d-321478a69f52",
+        "timestamp": 1796122179293
+      },
+      {
+        "executionId": "ff356c88-ef9b-49e6-ac87-9d994dfb4b43",
+        "chatSessionId": "sess_42bb9fc5-f3d4-4894-8d1d-321478a69f52",
+        "timestamp": 1796126727930
+      }
+    ],
+    "8. Checkpoint — Persistence and state initialisation working": [
+      {
+        "executionId": "ff356c88-ef9b-49e6-ac87-9d994dfb4b43",
+        "chatSessionId": "sess_42bb9fc5-f3d4-4894-8d1d-321478a69f52",
+        "timestamp": 1796122108179
+      },
+      {
+        "executionId": "ff356c88-ef9b-49e6-ac87-9d994dfb4b43",
+        "chatSessionId": "sess_42bb9fc5-f3d4-4894-8d1d-321478a69f52",
+        "timestamp": 1796133907027
+      },
+      {
+        "executionId": "ff356c88-ef9b-49e6-ac87-9d994dfb4b43",
+        "chatSessionId": "sess_42bb9fc5-f3d4-4894-8d1d-321478a69f52",
+        "timestamp": 1796135190309
+      }
+    ],
+    "10. Write all nine reaction CSS `@keyframes` and reaction classes": [
+      {
+        "executionId": "ff356c88-ef9b-49e6-ac87-9d994dfb4b43",
+        "chatSessionId": "sess_42bb9fc5-f3d4-4894-8d1d-321478a69f52",
+        "timestamp": 1796122108211
+      },
+      {
+        "executionId": "ff356c88-ef9b-49e6-ac87-9d994dfb4b43",
+        "chatSessionId": "sess_42bb9fc5-f3d4-4894-8d1d-321478a69f52",
+        "timestamp": 1796135200395
+      },
+      {
+        "executionId": "ff356c88-ef9b-49e6-ac87-9d994dfb4b43",
+        "chatSessionId": "sess_42bb9fc5-f3d4-4894-8d1d-321478a69f52",
+        "timestamp": 1796135913550
+      }
+    ],
+    "13. Checkpoint — Animations and particle system working": [
+      {
+        "executionId": "ff356c88-ef9b-49e6-ac87-9d994dfb4b43",
+        "chatSessionId": "sess_42bb9fc5-f3d4-4894-8d1d-321478a69f52",
+        "timestamp": 1796122108246
+      },
+      {
+        "executionId": "ff356c88-ef9b-49e6-ac87-9d994dfb4b43",
+        "chatSessionId": "sess_42bb9fc5-f3d4-4894-8d1d-321478a69f52",
+        "timestamp": 1796136912982
+      },
+      {
+        "executionId": "ff356c88-ef9b-49e6-ac87-9d994dfb4b43",
+        "chatSessionId": "sess_42bb9fc5-f3d4-4894-8d1d-321478a69f52",
+        "timestamp": 1796136966657
+      }
+    ],
+    "19. Final checkpoint — All modules integrated, all tests pass": [
+      {
+        "executionId": "ff356c88-ef9b-49e6-ac87-9d994dfb4b43",
+        "chatSessionId": "sess_42bb9fc5-f3d4-4894-8d1d-321478a69f52",
+        "timestamp": 1796122108274
+      }
+    ],
+    "6. Implement PersistenceLayer module": [
+      {
+        "executionId": "ff356c88-ef9b-49e6-ac87-9d994dfb4b43",
+        "chatSessionId": "sess_42bb9fc5-f3d4-4894-8d1d-321478a69f52",
+        "timestamp": 1796126742846
+      },
+      {
+        "executionId": "ff356c88-ef9b-49e6-ac87-9d994dfb4b43",
+        "chatSessionId": "sess_42bb9fc5-f3d4-4894-8d1d-321478a69f52",
+        "timestamp": 1796133736211
+      }
+    ],
+    "7. Implement StateManager and app initialisation": [
+      {
+        "executionId": "ff356c88-ef9b-49e6-ac87-9d994dfb4b43",
+        "chatSessionId": "sess_42bb9fc5-f3d4-4894-8d1d-321478a69f52",
+        "timestamp": 1796133740905
+      },
+      {
+        "executionId": "ff356c88-ef9b-49e6-ac87-9d994dfb4b43",
+        "chatSessionId": "sess_42bb9fc5-f3d4-4894-8d1d-321478a69f52",
+        "timestamp": 1796133900268
+      }
+    ],
+    "9. Implement ReactionEngine module": [
+      {
+        "executionId": "ff356c88-ef9b-49e6-ac87-9d994dfb4b43",
+        "chatSessionId": "sess_42bb9fc5-f3d4-4894-8d1d-321478a69f52",
+        "timestamp": 1796135195250
+      },
+      {
+        "executionId": "ff356c88-ef9b-49e6-ac87-9d994dfb4b43",
+        "chatSessionId": "sess_42bb9fc5-f3d4-4894-8d1d-321478a69f52",
+        "timestamp": 1796135906331
+      }
+    ],
+    "20. Implement AudioEngine module": [
+      {
+        "executionId": "ff356c88-ef9b-49e6-ac87-9d994dfb4b43",
+        "chatSessionId": "sess_42bb9fc5-f3d4-4894-8d1d-321478a69f52",
+        "timestamp": 1796135205993
+      },
+      {
+        "executionId": "ff356c88-ef9b-49e6-ac87-9d994dfb4b43",
+        "chatSessionId": "sess_42bb9fc5-f3d4-4894-8d1d-321478a69f52",
+        "timestamp": 1796135919782
+      }
+    ],
+    "11. Implement AnimationController module": [
+      {
+        "executionId": "ff356c88-ef9b-49e6-ac87-9d994dfb4b43",
+        "chatSessionId": "sess_42bb9fc5-f3d4-4894-8d1d-321478a69f52",
+        "timestamp": 1796135930155
+      },
+      {
+        "executionId": "ff356c88-ef9b-49e6-ac87-9d994dfb4b43",
+        "chatSessionId": "sess_42bb9fc5-f3d4-4894-8d1d-321478a69f52",
+        "timestamp": 1796136901531
+      }
+    ],
+    "12. Implement ParticleSystem module": [
+      {
+        "executionId": "ff356c88-ef9b-49e6-ac87-9d994dfb4b43",
+        "chatSessionId": "sess_42bb9fc5-f3d4-4894-8d1d-321478a69f52",
+        "timestamp": 1796135940383
+      },
+      {
+        "executionId": "ff356c88-ef9b-49e6-ac87-9d994dfb4b43",
+        "chatSessionId": "sess_42bb9fc5-f3d4-4894-8d1d-321478a69f52",
+        "timestamp": 1796136907915
+      }
+    ],
+    "14. Implement LoveStreakTimer module": [
+      {
+        "executionId": "ff356c88-ef9b-49e6-ac87-9d994dfb4b43",
+        "chatSessionId": "sess_42bb9fc5-f3d4-4894-8d1d-321478a69f52",
+        "timestamp": 1796136971860
+      }
+    ],
+    "15. Implement MilestoneTracker module and StatsBar": [
+      {
+        "executionId": "ff356c88-ef9b-49e6-ac87-9d994dfb4b43",
+        "chatSessionId": "sess_42bb9fc5-f3d4-4894-8d1d-321478a69f52",
+        "timestamp": 1796136982144
+      }
+    ],
+    "16. Implement StatsBar Happiness Level formula": [
+      {
+        "executionId": "ff356c88-ef9b-49e6-ac87-9d994dfb4b43",
+        "chatSessionId": "sess_42bb9fc5-f3d4-4894-8d1d-321478a69f52",
+        "timestamp": 1796136994107
+      }
+    ]
+  }
+}
